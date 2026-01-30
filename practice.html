@@ -295,7 +295,7 @@ const button = document.getElementById('reviewbtn');
     async function loadQuestions() {
       try {
         for (let sub of subjects) {
-          const response = await fetch(`questions/${sub}.json`);
+          const response = await fetch(`${sub}.json`);
           if (!response.ok) {
             throw new Error(`Failed to load questions/${sub}.json - Status: ${response.status}`);
           }
