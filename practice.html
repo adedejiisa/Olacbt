@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JAMB CBT Practice - Quiz</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: #f0f4ff;
+      color: #2d3748;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: #1e40af;
+      color: white;
+      padding: 1rem;
+      text-align: center;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 20px auto;
+      padding: 20px;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    }
+
+    #quiz-section {
+      display: block;
+    }
+
+    #results-section {
+      display: none;
+    }
+
+    .timer {
+      font-size: 1.5rem;
+      font-weight: bold;
+      margin-bottom: 20px;
+      color: #ef4444;
+    }
+
+    .tabs {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .tab {
+      padding: 10px 20px;
+      background: #e2e8f0;
+      border: none;
+      margin: 5px;
+      cursor: pointer;
+      border-radius: 8px;
+      font-weight: 500;
+      transition: background 0.3s;
+    }
+
+    .tab.active {
+      background: #1e40af;
+      color: white;
+    }
+
+    .tab:hover {
+      background: #bfdbfe;
+    }
+
+    .question {
+      font-size: 1.2rem;
+      margin-bottom: 15px;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .option {
+      margin: 10px 0;
+      padding: 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    .option.selected {
+      background: #dbeafe;
+      border-color: #3b82f6;
+    }
+
+    .navigation {
+      display: flex;
+      justify-content: space-between;
+      margin: 20px 0;
+    }
+
+    .btn {
+      padding: 10px 20px;
+      background: #1e40af;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: background 0.3s;
+    }
+
+    .btn:hover {
+      background: #1d4ed8;
+    }
+
+    .btn:disabled {
+      background: #94a3b8;
+      cursor: not-allowed;
+    }
+
+    #question-nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+
+    .q-num {
+      width: 30px;
+      height: 30px;
+      margin: 5px;
+      background: #e2e8f0;
+      color: #2d3748;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: background 0.3s;
+    }
+
+    .q-num.answered {
+      background: #22c55e;
+      color: white;
+    }
+
+    .q-num.current {
+      background: #3b82f6;
+      color: white;
+    }
+
+    .q-num:hover {
+      background: #bfdbfe;
+    }
+ #results-section{
+   width:95%;
+   justify-self: cent;
+ }
+    #results-section h2 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .subject-review {
+      margin-bottom: 40px;
+    }
+
+    .review-item {
+      margin-bottom: 20px;
+      padding: 15px;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+    }
+
+    .correct {
+      color: #22c55e;
+    }
+
+    .incorrect {
+      color: #ef4444;
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        padding: 15px;
+      }
+    }
+    #subject-title{
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Exam mode<span id="subject-title"></span></h1>
+</header>
+
+<div class="container">
+  <div id="quiz-section">
+    <div class="timer">Time Left: <span id="timer">00:00:00</span></div>
+    
+     <div id="tabs" class="tabs"></div>
+    
+   <div id="question-text" class="question"></div>
+    
+    <div id="options" class="options"></div>
+    
+    <div class="navigation">
+      <button id="prev" class="btn" disabled>Previous</button>
+      <button id="next" class="btn">Next</button>
+    </div>
+    
+    <div id="question-nav"></div>
+    <button id="submit" class="btn" style="width: 100%; margin-top: 20px;">Submit Exam</button>
+  </div>
+  
+  <div id="results-section">
+    <h2>Your Results</h2>
+    <p id="score"></p>
+    <button id="reviewbtn" class="btn" style="margin: 20px 0px;">Show Review</button>
+    <div id="review" style="display: none;"></div>
+    <button id="restart" class="btn" style="width: 100%; margin-top: 20px;">Restart Practice</button>
+  </div>
+</div>
+
+<script>
+const button = document.getElementById('reviewbtn');
+    const div    = document.getElementById('review');
+
+    button.addEventListener('click', () => {
+      // Toggle visibility
+      if (div.style.display === 'none' || div.style.display === '') {
+        div.style.display = 'block';
+        button.textContent = 'Hide Review';
+      } else {
+        div.style.display = 'none';
+        button.textContent = 'Show Review';
+      }
+    });
+    
+  let questions = {};   
+  let userAnswers = {};
+  let currentSubject = '';
+  let currentQuestion = {};   
+  let timerInterval;
+  let timeLeft = 0;
+
+  const urlParams = new URLSearchParams(window.location.search);
+  let subjects = urlParams.get('subjects') ? urlParams.get('subjects').split(',') : [];
+
+  if (subjects.length === 0) {
+    // No subjects → show friendly message instead of quiz
+    document.getElementById('quiz-section').innerHTML = `
+      <div style="text-align: center; padding: 80px 20px; color: #1e293b;">
+        <h2 style="font-size: 2rem; margin-bottom: 1.5rem; color: #1e40af;">
+          No Subject Selected
+        </h2>
+        <p style="font-size: 1.2rem; margin-bottom: 2rem; max-width: 600px; margin-left: auto; margin-right: auto;">
+          Please return to the homepage and select one or more subjects to begin your JAMB CBT practice session.
+        </p>
+        <a href="index.html" class="btn" style="
+          padding: 16px 40px;
+          font-size: 1.2rem;
+          background: #1e40af;
+          color: white;
+          border-radius: 50px;
+          text-decoration: none;
+          box-shadow: 0 6px 20px rgba(30,64,175,0.3);
+        ">
+          ← Back to Home
+        </a>
+      </div>
+    `;
+    document.getElementById('results-section').style.display = 'none';
+    // Stop execution here
+  } else {
+    // Subjects were selected → proceed normally
+    document.getElementById('subject-title').textContent = 
+      subjects.map(s => s.charAt(0).toUpperCase() + s.slice(1)).join(' + ');
+
+    async function loadQuestions() {
+      try {
+        for (let sub of subjects) {
+          const response = await fetch(`questions/${sub}.json`);
+          if (!response.ok) {
+            throw new Error(`Failed to load questions/${sub}.json - Status: ${response.status}`);
+          }
+          let q = await response.json();
+
+          // Shuffle questions
+          for (let i = q.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [q[i], q[j]] = [q[j], q[i]];
+          }
+
+          const numQ = (sub === 'english') ? 60 : 40;
+          questions[sub] = q.slice(0, Math.min(numQ, q.length));
+
+          userAnswers[sub] = new Array(questions[sub].length).fill(null);
+          currentQuestion[sub] = 0;
+        }
+
+        currentSubject = subjects[0];
+        calculateTimer();
+        renderTabs();
+        renderQuestionNav();
+        renderQuestion();
+        startTimer();
+      } catch (error) {
+        console.error('Error loading questions:', error);
+        alert('Sorry, there was a problem loading the questions.\n' + 
+              'Please make sure the JSON files exist and try again from the homepage.');
+        // Optional: redirect back
+        // setTimeout(() => { window.location.href = 'index.html'; }, 3000);
+      }
+    }
+
+    function calculateTimer() {
+      timeLeft = 0;
+      subjects.forEach(sub => {
+        timeLeft += (sub === 'english' ? 35 : 25) * 60;
+      });
+    }
+
+    function startTimer() {
+      updateTimerDisplay();
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        updateTimerDisplay();
+        if (timeLeft <= 0) {
+          clearInterval(timerInterval);
+          submitExam(true); // auto-submit when time up
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const h = Math.floor(timeLeft / 3600);
+      const m = Math.floor((timeLeft % 3600) / 60);
+      const s = timeLeft % 60;
+      document.getElementById('timer').textContent = 
+        `${h.toString().padStart(2,'0')}:${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
+    }
+
+    function renderTabs() {
+      const tabsDiv = document.getElementById('tabs');
+      tabsDiv.innerHTML = '';
+      subjects.forEach(sub => {
+        const tab = document.createElement('button');
+        tab.classList.add('tab');
+        if (sub === currentSubject) tab.classList.add('active');
+        tab.textContent = sub.charAt(0).toUpperCase() + sub.slice(1);
+        tab.addEventListener('click', () => {
+          currentSubject = sub;
+          renderTabs();
+          renderQuestionNav();
+          renderQuestion();
+        });
+        tabsDiv.appendChild(tab);
+      });
+    }
+
+    function renderQuestionNav() {
+      const nav = document.getElementById('question-nav');
+      nav.innerHTML = '';
+      questions[currentSubject].forEach((_, idx) => {
+        const btn = document.createElement('div');
+        btn.classList.add('q-num');
+        btn.textContent = idx + 1;
+        if (userAnswers[currentSubject][idx] !== null) btn.classList.add('answered');
+        if (idx === currentQuestion[currentSubject]) btn.classList.add('current');
+        btn.addEventListener('click', () => {
+          currentQuestion[currentSubject] = idx;
+          renderQuestion();
+          renderQuestionNav();
+        });
+        nav.appendChild(btn);
+      });
+    }
+
+    function renderQuestion() {
+      const idx = currentQuestion[currentSubject];
+      const q = questions[currentSubject][idx];
+
+      document.getElementById('question-text').textContent = `${idx + 1}. ${q.question}`;
+
+      const optsDiv = document.getElementById('options');
+      optsDiv.innerHTML = '';
+
+      q.options.forEach((opt, i) => {
+        const label = document.createElement('label');
+        label.classList.add('option');
+        if (userAnswers[currentSubject][idx] === i) label.classList.add('selected');
+
+        const radio = document.createElement('input');
+        radio.type = 'radio';
+        radio.name = `q-${currentSubject}`;
+        radio.value = i;
+        radio.checked = userAnswers[currentSubject][idx] === i;
+
+        radio.addEventListener('change', (e) => {
+          userAnswers[currentSubject][idx] = parseInt(e.target.value);
+          renderQuestionNav();
+          renderQuestion(); // refresh selection style
+        });
+
+        label.appendChild(radio);
+        label.appendChild(document.createTextNode(` ${String.fromCharCode(65 + i)}. ${opt}`));
+        optsDiv.appendChild(label);
+      });
+
+      document.getElementById('prev').disabled = idx === 0;
+      document.getElementById('next').disabled = idx === questions[currentSubject].length - 1;
+    }
+
+    document.getElementById('prev').addEventListener('click', () => {
+      if (currentQuestion[currentSubject] > 0) {
+        currentQuestion[currentSubject]--;
+        renderQuestion();
+        renderQuestionNav();
+      }
+    });
+
+    document.getElementById('next').addEventListener('click', () => {
+      if (currentQuestion[currentSubject] < questions[currentSubject].length - 1) {
+        currentQuestion[currentSubject]++;
+        renderQuestion();
+        renderQuestionNav();
+      }
+    });
+
+    document.getElementById('submit').addEventListener('click', () => submitExam(false));
+
+    function submitExam(timeUp = false) {
+      clearInterval(timerInterval);
+      if (timeUp) {
+        alert("Time's up! Your exam has been automatically submitted.");
+      }
+
+      document.getElementById('quiz-section').style.display = 'none';
+      document.getElementById('results-section').style.display = 'block';
+
+      let totalScore = 0;
+      let totalQ = 0;
+      const reviewDiv = document.getElementById('review');
+      reviewDiv.innerHTML = '';
+
+      subjects.forEach(sub => {
+        let subScore = 0;
+        const subDiv = document.createElement('div');
+        subDiv.classList.add('subject-review');
+
+        const title = document.createElement('h3');
+        title.textContent = `${sub.charAt(0).toUpperCase() + sub.slice(1)} (${questions[sub].length} questions)`;
+        subDiv.appendChild(title);
+
+        questions[sub].forEach((q, i) => {
+          const item = document.createElement('div');
+          item.classList.add('review-item');
+
+          item.innerHTML = `
+            <p><strong>${i + 1}.</strong> ${q.question}</p>
+          `;
+
+          const your = document.createElement('p');
+          const ans = userAnswers[sub][i];
+          if (ans !== null) {
+            your.textContent = `Your answer: ${String.fromCharCode(65 + ans)}. ${q.options[ans]}`;
+            if (ans === q.answer) {
+              subScore++;
+              your.classList.add('correct');
+            } else {
+              your.classList.add('incorrect');
+            }
+          } else {
+            your.textContent = 'Not answered';
+            your.classList.add('incorrect');
+          }
+          item.appendChild(your);
+
+          const correct = document.createElement('p');
+          correct.textContent = `Correct answer: ${String.fromCharCode(65 + q.answer)}. ${q.options[q.answer]}`;
+          correct.classList.add('correct');
+          item.appendChild(correct);
+
+          if (q.explanation) {
+            const exp = document.createElement('p');
+            exp.textContent = `Explanation: ${q.explanation}`;
+            item.appendChild(exp);
+          }
+
+          subDiv.appendChild(item);
+        });
+
+        const scoreP = document.createElement('p');
+        scoreP.innerHTML = `<strong>Score: ${subScore} / ${questions[sub].length} 
+          (${Math.round((subScore / questions[sub].length) * 100)}%)</strong>`;
+        subDiv.appendChild(scoreP);
+
+        reviewDiv.appendChild(subDiv);
+
+        totalScore += subScore;
+        totalQ += questions[sub].length;
+      });
+
+      document.getElementById('score').textContent = 
+        `Total Score: ${totalScore} / ${totalQ} (${Math.round((totalScore / totalQ) * 100)}%)`;
+    }
+
+    document.getElementById('restart').addEventListener('click', () => {
+      document.getElementById('results-section').style.display = 'none';
+      document.getElementById('quiz-section').style.display = 'block';
+      timeLeft = 0; // will be recalculated
+      questions = {};
+      userAnswers = {};
+      currentQuestion = {};
+      loadQuestions();
+    });
+
+    // Start loading
+    loadQuestions();
+  }
+</script>
+</body>
+</html>
